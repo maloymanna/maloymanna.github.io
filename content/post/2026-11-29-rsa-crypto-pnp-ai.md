@@ -12,12 +12,14 @@ categories:
 tags:
 - AI, software
 ---
-Every time you shop online, or pay with your bank card or phone, on even send a message over WhatsApp, RSA is what secures it. Your phone's TLS handshake with the bank's server or the digital signature of your messages - all of it rests on a single maths idea: it's easy to multiply two primes, but extremely hard to factor their product.  RSA public-key cryptography is one of the most widely used methods for secure data transmission built upon this [P ≠ NP](https://en.wikipedia.org/wiki/P_versus_NP_problem) idea. With AI solving one Millenium Prize Problem after another (latest being the 167-year old Riemann Hypothesis), how long is the math behind banking transactions and online shopping safe?
+Every time you shop online, or pay with your bank card or phone, on even send a message over WhatsApp, RSA is what secures it. Your phone's TLS handshake with the bank's server or the digital signature of your messages - all of it rests on a single maths idea: it's easy to multiply two primes, but extremely hard to factor their product.  
+RSA public-key cryptography is one of the most widely used methods for secure data transmission built upon this [P ≠ NP](https://en.wikipedia.org/wiki/P_versus_NP_problem) idea.  
+With AI solving one Millenium Prize Problem after another (latest being the 167-year old Riemann Hypothesis), how long is the math behind banking transactions and online shopping safe?
 
 ### The lock and the key
 
 Every modern digital transaction is protected by cryptography like the RSA algorithm.  Almost 50 years ago, in 1977, computer scientists Ron **R**ivest, Adi **S**hamir and Len **A**dleman produced this algorithm, named after their initials, and which serves as an invisible lock on every transaction. 
-Rivest, Shamir and Adleman developed their work based on the 1976 public-key cryptography concept published by Whitfield Diffie and Martin Hellman. RSA cryptography is also built upon Euler's Theorem and totient function from 1763.
+Rivest, Shamir and Adleman developed their work based on the 1976 public-key cryptography concept published by Whitfield Diffie and Martin Hellman. RSA cryptography is also built upon [Euler's Theorem and totient function](https://en.wikipedia.org/wiki/Euler's_totient_function) from 1763.
 
 To understand how RSA works, let's look at an public key encryption example to see how it works.  
 
@@ -25,24 +27,27 @@ Suppose Sam wants to send a message to Dario:
 
 1. Dario generates an RSA key pair: public key `(e,n)` and private key `(d, n)`
 2. Dario shares his public key (e,n) openly but keeps his private key `(d, n)` secret.
-3. Sam encrypts his message `m` using Dario's public key and sends the ciphertext `c = m{{< sup "e" >}}mod n` to Dario over an open channel. 
+3. Sam encrypts his message `m` using Dario's public key and sends the ciphertext `c = m{{<sup>}}e{{</sup>}} >}}mod n` to Dario over an open channel. 
 4. Donald is an eavesdropper who knows Dario's public key `(e,n)` and gains access to `c`. However, without the private key, Donald can only apply brute force but not break the encryption to access the message `m`. 
-5. Dario receives c and decrypts it using his private key `m = c{{< sup "d" >}} mod n`, and is able to read the original message `m`
+5. Dario receives c and decrypts it using his private key `m = c{{<sup>}}d{{</sup>}} mod n`, and is able to read the original message `m`
 toy key that actually works to open this lock.  
 
 Using the RSA process here ensures {{<blue-text>}}only{{</blue-text>}} Dario can decrypt the message and not Donald. The names used are fictitious examples.
 
 Let's revisit our RSA example with a toy key.
+{{< callout type="info" title="Toy key" >}}  
 
 1. Pick two primes: `p` = 17, `q` = 11
 2. Multiply them: `n` = 187 also called the {{<blue-text>}}public modulus{{</blue-text>}}.
-3. For our public-key cryptography, we need a public key that we'll publish freely and a private key that we'll keep secret.
-Let's choose a public exponent `e` which is part of the public key, and a private exponent `d` which is part of the private key.
-These should be such that `e x d ≡ 1 (mod φ(n))` i.e., `e` times `d` leaves a remainder of 1 when divided by `φ(n)`,
-where `φ(n)` is Euler's totient, which counts how many positive integers from 1 to `n` share no common factor with `n`, i.e. relatively prime to `n`.
-Two numbers are said to be relatively prime if their greatest common divisor `(gcd)` is 1.
-An important property of Euler's totient is its multiplicative property: If `p` and `q` are two relatively prime numbers, then `φ(pq) = φ(p)φ(q)`  
-`φ(pq)= φ(p)φ(q) = (p-1)(q-1) if gcd(p,q)=1`
+3. For our public-key cryptography, we need a public key that we'll publish freely and a private key that we'll keep secret.  
+Let's choose a public exponent `e` which is part of the public key, and a private exponent `d` which is part of the private key.  
+These should be such that `e x d ≡ 1 (mod φ(n))`  
+i.e., `e` times `d` leaves a remainder of 1 when divided by `φ(n)`,  
+where `φ(n)` is Euler's totient, which counts how many positive integers from 1 to `n` share no common factor with `n`, i.e. relatively prime to `n`.  
+Two numbers are said to be relatively prime if their greatest common divisor `(gcd)` is 1.  
+An important property of Euler's totient is its multiplicative property:  
+If `p` and `q` are two relatively prime numbers, then `φ(pq) = φ(p)φ(q)`  
+`φ(pq)= φ(p)φ(q) = (p-1)(q-1) if gcd(p,q)=1`  
 This property helps calculating `φ(n)` for large values of `n`, helping break down the calculation into smaller sub-problems.  
 
 In our case, `φ(n)`= (17-1)(11-1) = 160
@@ -57,17 +62,18 @@ Since `e x d ≡ 1 (mod φ(n))` we have
 or in other words 1 = `d` x 7 + (-1) x 160
 Since 23 x 7 = 161 = 1 x 160 + 1 we get 7 x 23 ≡ 1 (mod 160)
 So `d` = 23
-
-If Sam encrypted the message m = 88, `c = 88{{< sup "7" >}}mod 187` = 11
-Dario being the only private key holder can decrypt `m = 11{{< sup "23" >}}mod 187` = 88
-The eavesdropper Donald who intercepts `c`=11 and knows (7,187) is stuck, since recovering `d` requires factoring 187 into 17 and 11.
+{{</callout>}}
+If Sam encrypted the message m = 88, `c = 88{{<sup>}}7{{</sup>}} mod 187` = 11, Dario being the **only** private key holder can decrypt `m = 11{{<sup>}}23{{</sup>}} mod 187` = 88  
+The eavesdropper Donald who intercepts `c`=11 and knows (7,187) is stuck, since recovering `d` requires factoring 187 into 17 and 11.  
 For our toy key's 5 bit private exponent `d`=23, this factoring is trivial, but factoring a 2048-bit key is estimated to take billions of years.
+
+
 
 ### Euler's Theorem and P ≠ NP
 
 Why does RSA work?  It works because Euler's Theorem provides the math guarantee:
 If  `e x d ≡ 1 (mod φ(n))` 
-Then `(m{{< sup "e" >}}){{< sup "d" >}} ≡ m (mod n)`
+Then `(m{{<sup>}}e{{</sup>}}){{<sup>}}d{{</sup>}} ≡ m (mod n)`
 i.e. decryption cancels out the encryption so we can recover the original message m.
 
 However, RSA's security also rests on the difficulty of factoring large integers `n = pq` where `p` and `q` are large primes. This difficulty is a {{<blue-text>}}conjecture{{</blue-text>}} and not proven.  
@@ -89,7 +95,7 @@ The quickest known classical method for general-pupose factoring of numbers > 10
 {{< twitter "https://x.com/penlume/status/2095372672356212876" >}}  
 This isn't a new algorithm but implementation gains with AI agents, which can only improve with agent swarms and better orchestration.
 
-This month (November 2026), [Levent Alpöge](https://en.wikipedia.org/wiki/Levent_Alp%C3%B6ge), a mathematician at Anthropic announced a Lean proof of the Riemann Hypothesis - the [most famous open problem in maths](https://en.wikipedia.org/wiki/Millennium_Prize_Problems), unsolved for 167 years since Bernhard Riemann posed it in 1859. The proof was developed over six weeks with Claude/Anthropic models, and was accepted by the Lean FRO and Mathlib Initiative. AI is now capable of solving Millenium Prize problems, and others like the P ≠ NP may just be a matter of compute and time.
+This month (November 2026), [Levent Alpöge](https://en.wikipedia.org/wiki/Levent_Alp%C3%B6ge), a mathematician at Anthropic announced a Lean proof of the **Riemann Hypothesis** - the [most famous open problem in maths](https://en.wikipedia.org/wiki/Millennium_Prize_Problems), unsolved for 167 years since Bernhard Riemann posed it in 1859. The proof was developed over six weeks with Claude/Anthropic models, and was accepted by the Lean FRO and Mathlib Initiative. AI is now capable of solving Millenium Prize problems, and others like the P ≠ NP may just be a matter of compute and time.
 
 The Riemann Hypothesis proof is in [17 million lines of Lean code](https://www.nature.com/articles/d41586-026-03835-0), with no human having an end-to-end comprehension of it. This is a new epistemic situation: we have a certified result whose reasoning we don't yet comprehend. If AI later produces a factoring algorithm in the same form: verified but not understood; do we trust AI and abandon RSA or wait for a human-readable natural language explanation?
 Also with cyber-capable frontier AI models like Mythos, the current absence of AI governance and standards and the fractured geopolitics, what would be the impact on our existing transaction systems worldwide ? 
