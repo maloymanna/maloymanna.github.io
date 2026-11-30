@@ -52,8 +52,10 @@ This property helps calculating `φ(n)` for large values of `n`, helping break d
 
 In our case, `φ(n)`= (17-1)(11-1) = 160
 4. We now pick a public exponent `e`, with two rules:
+
 - `1 < e < φ(n)` which ensures `e` is in a valid range
 - `gcd(e, φ(n)) = 1` which ensures a modular inverse `d` exists
+
 So valid choices include 3,7,9,11,....till 159
 Let's choose `e`=7
 5. Now we need to compute the private exponent `d`.
@@ -66,8 +68,6 @@ So `d` = 23
 If Sam encrypted the message m = 88, `c = 88{{<sup>}}7{{</sup>}} mod 187` = 11, Dario being the **only** private key holder can decrypt `m = 11{{<sup>}}23{{</sup>}} mod 187` = 88  
 The eavesdropper Donald who intercepts `c`=11 and knows (7,187) is stuck, since recovering `d` requires factoring 187 into 17 and 11.  
 For our toy key's 5 bit private exponent `d`=23, this factoring is trivial, but factoring a 2048-bit key is estimated to take billions of years.
-
-
 
 ### Euler's Theorem and P ≠ NP
 
@@ -86,7 +86,8 @@ This is the famous [P versus NP problem](https://en.wikipedia.org/wiki/P_versus_
 In the case of RSA, factoring is in **NP**, but there's no polynomial-time algorithm discovered yet for it.
 If **P = NP** is proven, that would kill RSA.
 
-### Threats to RSA
+### Threats to RSA  
+
 Mathematican Peter Shor developed the [Shor's algorithm](https://en.wikipedia.org/wiki/Shor%27s_algorithm) in 1994 which showed that a quantum computer can factor n in polynomial time. Using quantum Fourier transforms which are exponentially faster than any classical methods, RSA-2048 would fall in hours on a ~4000-logical-qubit machine. 
 
 The less-discussed threat is AI. If a sufficiently advanced AI discovers a classical polynomial-time factoring algorithm, RSA is broken without a single qubit. Since we have no proof that P ≠ NP, such an algorithm might exist.
