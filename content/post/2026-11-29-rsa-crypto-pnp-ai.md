@@ -19,14 +19,14 @@ With AI solving one Millenium Prize Problem after another (latest being the 167-
 ### The lock and the key
 
 Every modern digital transaction is protected by cryptography like the RSA algorithm.  Almost 50 years ago, in 1977, computer scientists Ron **R**ivest, Adi **S**hamir and Len **A**dleman produced this algorithm, named after their initials, and which serves as an invisible lock on every transaction. 
-Rivest, Shamir and Adleman developed their work based on the 1976 public-key cryptography concept published by Whitfield Diffie and Martin Hellman. RSA cryptography is also built upon [Euler's Theorem and totient function](https://en.wikipedia.org/wiki/Euler's_totient_function) from 1763.
+Rivest, Shamir and Adleman developed their work based on the 1976 [public-key cryptography concept](https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange) published by Whitfield Diffie and Martin Hellman. RSA cryptography is also built upon [Euler's Theorem and totient function](https://en.wikipedia.org/wiki/Euler's_totient_function) from 1763.
 
-To understand how RSA works, let's look at an public key encryption example to see how it works.  
+To understand how RSA works, let's look at an public key encryption example.  
 
 Suppose Sam wants to send a message to Dario:  
 
 1. Dario generates an RSA key pair: public key `(e,n)` and private key `(d, n)`
-2. Dario shares his public key (e,n) openly but keeps his private key `(d, n)` secret.
+2. Dario shares his public key `(e,n)` openly but keeps his private key `(d, n)` secret.
 3. Sam encrypts his message `m` using Dario's public key and sends the ciphertext `c = m{{<sup>}}e{{</sup>}} >}}mod n` to Dario over an open channel. 
 4. Donald is an eavesdropper who knows Dario's public key `(e,n)` and gains access to `c`. However, without the private key, Donald can only apply brute force but not break the encryption to access the message `m`. 
 5. Dario receives c and decrypts it using his private key `m = c{{<sup>}}d{{</sup>}} mod n`, and is able to read the original message `m`
@@ -34,11 +34,13 @@ toy key that actually works to open this lock.
 
 Using the RSA process here ensures {{<blue-text>}}only{{</blue-text>}} Dario can decrypt the message and not Donald. The names used are fictitious examples.
 
-Let's revisit our RSA example with a toy key.
+Let's revisit the math of our RSA example with a toy key.
 {{< callout type="info" title="Toy key" >}}  
 
 1. Pick two primes: `p` = 17, `q` = 11
+
 2. Multiply them: `n` = 187 also called the {{<blue-text>}}public modulus{{</blue-text>}}.
+
 3. For our public-key cryptography, we need a public key that we'll publish freely and a private key that we'll keep secret.  
 Let's choose a public exponent `e` which is part of the public key, and a private exponent `d` which is part of the private key.  
 These should be such that `e x d ≡ 1 (mod φ(n))`  
@@ -49,17 +51,15 @@ An important property of Euler's totient is its multiplicative property:
 If `p` and `q` are two relatively prime numbers, then `φ(pq) = φ(p)φ(q)`  
 `φ(pq)= φ(p)φ(q) = (p-1)(q-1) if gcd(p,q)=1`  
 This property helps calculating `φ(n)` for large values of `n`, helping break down the calculation into smaller sub-problems.  
+In our case, `φ(n)`= (17-1)(11-1) = 160  
 
-In our case, `φ(n)`= (17-1)(11-1) = 160
-4. We now pick a public exponent `e`, with two rules:
+4. We now pick a public exponent `e`, with two rules:  
+`1 < e < φ(n)` which ensures `e` is in a valid range  
+`gcd(e, φ(n)) = 1` which ensures a modular inverse `d` exists  
+So valid choices include 3,7,9,11,....till 159. Let's choose `e`=7  
 
-- `1 < e < φ(n)` which ensures `e` is in a valid range
-- `gcd(e, φ(n)) = 1` which ensures a modular inverse `d` exists
-
-So valid choices include 3,7,9,11,....till 159
-Let's choose `e`=7
-5. Now we need to compute the private exponent `d`.
-Since `e x d ≡ 1 (mod φ(n))` we have  
+5. Now we need to compute the private exponent `d`.  
+Since `e x d ≡ 1 (mod φ(n))` we have:  
 7 x `d` ≡ 1 (mod 160)
 or in other words 1 = `d` x 7 + (-1) x 160
 Since 23 x 7 = 161 = 1 x 160 + 1 we get 7 x 23 ≡ 1 (mod 160)
