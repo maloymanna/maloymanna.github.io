@@ -3,8 +3,8 @@ author: maloymanna
 comments: true
 date: 2025-10-22
 layout: post
-slug: automate-keepass-sync-on-linux-to-google-drive-and-onedrive
-title: "Automate KeePass sync on Linux to Google Drive and OneDrive"
+slug: automate-keepass-sync-from-linux-to-cloud
+title: "Automate KeePass sync from Linux to cloud"
 layout: post
 description: "Automate KeePass backup from Linux to Google Drive and OneDrive"
 categories:
@@ -31,11 +31,10 @@ For discerning users, one particular interesting case is the backup of password 
 One of the safer options is to use a trusted offline password manager like [KeePass](https://keepass.info). That still leaves the problem of having access to it across your devices like mobiles and computers, with the latest updated passwords. And hence the required backup to cloud drives.
 
 **Scripting the solution**
-A simple solution to automate the sync involves 3 steps:
+A simple solution to automate the sync involves just 2 steps:
 
-1. Use `inotifywait` to watch for KeePass file changes/updates (e.g. new password creation/updates/renewals)
-2. Use [`rclone`](https://rclone.org/) to sync to cloud drives
-3. A simple bash script to tie it all together
+1. Use [`rclone`](https://rclone.org/) to check file changes and sync to cloud drives
+2. A simple bash script to tie it all together
 
 **Step 1 - install the tools**
 On a Ubuntu based distro, I used: 
@@ -84,41 +83,80 @@ ONEDRIVE_REMOTE="onedrive:KeePass/"         # Folder in OneDrive
 rclone mkdir "$GOOGLEDRIVE_REMOTE"
 rclone mkdir "$ONEDRIVE_REMOTE"
 
-# Function to sync file
-sync_file() {
-    echo "$(date): File changed. Syncing to cloud..."
-    
-    # Upload to Google Drive
-    rclone copy "$LOCAL_FILE" "$GOOGLEDRIVE_REMOTE" --progress
-    if [ $? -eq 0 ]; then
-        echo "$(date): ✅ Sync to Google Drive successful."
-    else
-        echo "$(date): ❌ Failed to sync to Google Drive."
+# Returns 0 (true) if local file differs from remote, 1 (false) if identical
+remote_differs() {
+    local remote="$1"
+    local remote_path="${remote}$(basename "$LOCAL_FILE")"
+
+    # If remote file doesn't exist, it needs syncing
+    if ! rclone lsf "$remote_path" > /dev/null 2>&1; then
+        return 0
     fi
 
-    # Upload to OneDrive
-    rclone copy "$LOCAL_FILE" "$ONEDRIVE_REMOTE" --progress
-    if [ $? -eq 0 ]; then
-        echo "$(date): ✅ Sync to OneDrive successful."
+    # Compare file sizes (works with all backends, no hash algorithm required)
+    local local_size remote_size
+    local_size=$(stat -c%s "$LOCAL_FILE" 2>/dev/null)
+    remote_size=$(rclone lsl "$remote_path" 2>/dev/null | awk '{print $1}')
+
+    # If we can't determine sizes, assume differs to be safe
+    if [ -z "$local_size" ] || [ -z "$remote_size" ]; then
+        return 0
+    fi
+
+    [ "$local_size" != "$remote_size" ]
+}
+
+# Function to sync file
+sync_file() {
+    local changed=0
+
+    # Check Google Drive
+    if remote_differs "$GDRIVE_REMOTE"; then
+        changed=1
+    fi
+
+    # Check OneDrive
+    if remote_differs "$ONEDRIVE_REMOTE"; then
+        changed=1
+    fi
+
+    if [ "$changed" -eq 0 ]; then
+        echo "$(date): File unchanged. Skipping sync."
+        return 0
+    fi
+
+    echo "$(date): File changed. Syncing to cloud..."
+
+    # Upload to Google Drive (only if it differs)
+    if remote_differs "$GDRIVE_REMOTE"; then
+        rclone copy "$LOCAL_FILE" "$GDRIVE_REMOTE" --progress
+        if [ $? -eq 0 ]; then
+            echo "$(date): ✅ Sync to Google Drive successful."
+        else
+            echo "$(date): ❌ Failed to sync to Google Drive."
+        fi
     else
-        echo "$(date): ❌ Failed to sync to OneDrive."
+        echo "$(date): Google Drive already up to date."
+    fi
+
+    # Upload to OneDrive (only if it differs)
+    if remote_differs "$ONEDRIVE_REMOTE"; then
+        rclone copy "$LOCAL_FILE" "$ONEDRIVE_REMOTE" --progress
+        if [ $? -eq 0 ]; then
+            echo "$(date): ✅ Sync to OneDrive successful."
+        else
+            echo "$(date): ❌ Failed to sync to OneDrive."
+        fi
+    else
+        echo "$(date): OneDrive already up to date."
     fi
 }
 
-# Optional initial sync
-echo "Starting watcher for: $LOCAL_FILE"
+# Compare files for changes
+echo "Checking changes before remote sync for: $LOCAL_FILE"
 sync_file
-# echo "Exiting" # Uncomment if using in a one-shot manner
-
-# Watch for modifications - comment out this section if not scheduled
-inotifywait -m -e close_write --format '%w%f' "$LOCAL_FILE" | while read FILE
-do
-    if [ "$FILE" = "$LOCAL_FILE" ]; then
-        sync_file
-    fi
-done
+echo "Exiting."
 ```
 
 - Make the script executable `chmod +x ~/sync-keepass.sh`
-- Add the script to `~/.bashrc` or `~/.profile` and/or add to Autostart/ systemd user service.
-- Each update and save to the KeePass file triggers a [close_write](https://linux.die.net/man/1/inotifywait) event, and the script uses rclone to upload it to both cloud drives.  
+- Add the script to `~/.bashrc` or `~/.profile` and/or add to Autostart/ systemd user service. 
