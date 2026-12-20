@@ -23,7 +23,7 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     steps:
       - name: Download Pages artifact from Build workflow
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: github-pages
           run-id: ${{ github.event.workflow_run.id }}
@@ -34,7 +34,7 @@ jobs:
           mkdir ./extracted
           tar -xf ./pages-artifact/artifact.tar -C ./extracted
       - name: Re-upload as Pages artifact in this workflow run
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./extracted
 
@@ -47,6 +47,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}    
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages
